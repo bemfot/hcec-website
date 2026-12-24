@@ -1,10 +1,11 @@
 // app/components/HomeEvents.tsx
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, Calendar, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import programs from "../Upcoming-Programs/programs.json";
 import type { Event as ProgramEvent } from "../Upcoming-Programs/types";
 
@@ -27,10 +28,10 @@ function parseMonthAndDays(text: string) {
   ];
 
   const monthMatch = months.find((m) =>
-    new RegExp(`\\b${m}\\b`, "i").test(text),
+    new RegExp(`\\b${m}\\b`, "i").test(text)
   );
   const dayMatches = Array.from(
-    text.matchAll(/(\d{1,2})(?:st|nd|rd|th)?/g),
+    text.matchAll(/(\d{1,2})(?:st|nd|rd|th)?/g)
   ).map((m) => parseInt(m[1], 10));
 
   return { month: monthMatch ?? null, days: dayMatches };
@@ -59,7 +60,7 @@ function occursInMonthAndNotPast(item: ProgramEvent, now = new Date()) {
 
   if (
     /\bevery\b|\bweekly\b|\bfirst\b|\bsecond\b|\bmonthly\b/i.test(
-      item.startDate || "",
+      item.startDate || ""
     )
   ) {
     return true;
@@ -87,7 +88,7 @@ export default function HomeEvents() {
   const slides = useMemo(() => {
     const now = new Date();
     const upcomingThisMonth = national.filter((p) =>
-      occursInMonthAndNotPast(p, now),
+      occursInMonthAndNotPast(p, now)
     );
     const chosen =
       upcomingThisMonth.length > 0 ? upcomingThisMonth : national.slice(0, 3);
@@ -99,7 +100,7 @@ export default function HomeEvents() {
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
-    if (slides.length === 0) return;
+    if (slides.length <= 1) return;
     const t = setInterval(() => setIndex((i) => (i + 1) % slides.length), 6000);
     return () => clearInterval(t);
   }, [slides.length]);
@@ -107,108 +108,115 @@ export default function HomeEvents() {
   if (slides.length === 0) return null;
 
   return (
-    <section className="py-12 bg-gray-50">
-      <div className="max-w-6xl mx-auto px-4">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-3xl font-bold text-blue-900">
-            Featured Programs
-          </h2>
+    <section className="py-20 bg-white">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <span className="text-sm font-bold tracking-widest text-[#9f0712] uppercase block mb-2">
+              Church Calendar
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
+              Featured Programs
+            </h2>
+          </div>
+
           <Link
             href="/Upcoming-Programs"
-            className="text-sm text-gray-600 hover:text-gray-900"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#9f0712] hover:text-red-800 transition-colors group"
           >
-            View All Programs →
+            View All Programs
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
 
         <div className="relative">
-          <div className="overflow-hidden rounded-2xl bg-white shadow-lg">
-            <div className="relative h-72 md:h-96">
-              <AnimatePresence
-                initial={false}
-                mode="wait"
-              >
+          <div className="overflow-hidden rounded-3xl bg-gray-950 shadow-xl border border-gray-100">
+            <div className="relative h-80 sm:h-96 md:h-[440px]">
+              <AnimatePresence initial={false} mode="wait">
                 {slides.map((slide, i) =>
                   i === index ? (
                     <motion.div
                       key={slide.id}
-                      initial={{ opacity: 0, x: 50 }}
+                      initial={{ opacity: 0, x: 40 }}
                       animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -50 }}
-                      transition={{ duration: 0.6 }}
-                      className="absolute inset-0 rounded-2xl overflow-hidden"
+                      exit={{ opacity: 0, x: -40 }}
+                      transition={{ duration: 0.5 }}
+                      className="absolute inset-0"
                     >
                       <Link
                         href="/Upcoming-Programs"
-                        className="block w-full h-full"
+                        className="block w-full h-full group"
                       >
                         <div className="relative w-full h-full">
                           <Image
                             src={slide.image}
                             alt={slide.title}
                             fill
-                            className="object-cover"
+                            className="object-cover group-hover:scale-105 transition-transform duration-700"
                           />
-                          <div className="absolute inset-0 bg-black/30" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/15" />
 
-                          <div className="absolute left-6 bottom-6 text-left text-white max-w-xl">
-                            <div className="bg-white/10 px-3 py-1 rounded-md inline-block text-sm font-semibold mb-2">
-                              {slide.startDate}
+                          <div className="absolute left-6 right-6 sm:left-10 sm:right-10 bottom-8 text-left text-white max-w-2xl">
+                            <div className="inline-flex items-center gap-2 bg-[#9f0712]/90 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+                              <Calendar className="w-3.5 h-3.5" />
+                              {slide.endDate
+                                ? `${slide.startDate} – ${slide.endDate}`
+                                : slide.startDate}
                             </div>
-                            <h3 className="text-2xl md:text-4xl font-bold leading-tight">
+                            <h3 className="text-2xl sm:text-3xl md:text-4xl font-extrabold leading-tight mb-2">
                               {slide.title}
                             </h3>
-                            <p className="mt-2 text-sm md:text-base">
-                              {slide.location}
-                            </p>
+                            {slide.location && (
+                              <p className="flex items-center gap-2 text-sm sm:text-base text-gray-200">
+                                <MapPin className="w-4 h-4 text-red-400 shrink-0" />
+                                <span>{slide.location}</span>
+                              </p>
+                            )}
                           </div>
                         </div>
                       </Link>
                     </motion.div>
-                  ) : null,
+                  ) : null
                 )}
               </AnimatePresence>
             </div>
           </div>
 
-          <button
-            aria-label="Previous"
-            onClick={() =>
-              setIndex((i) => (i - 1 + slides.length) % slides.length)
-            }
-            className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/80 p-2 rounded-full shadow"
-          >
-            ‹
-          </button>
-          <button
-            aria-label="Next"
-            onClick={() => setIndex((i) => (i + 1) % slides.length)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/80 p-2 rounded-full shadow"
-          >
-            ›
-          </button>
-
-          <div className="flex justify-center gap-2 mt-4">
-            {slides.map((_, i) => (
+          {slides.length > 1 && (
+            <>
               <button
-                key={i}
-                onClick={() => setIndex(i)}
-                className={`w-3 h-3 rounded-full ${
-                  i === index ? "bg-red-600" : "bg-gray-300"
-                }`}
-                aria-label={`Go to slide ${i + 1}`}
-              />
-            ))}
-          </div>
+                aria-label="Previous program"
+                onClick={() =>
+                  setIndex((i) => (i - 1 + slides.length) % slides.length)
+                }
+                className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-gray-900 shadow-lg flex items-center justify-center transition-all hover:scale-105"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                aria-label="Next program"
+                onClick={() => setIndex((i) => (i + 1) % slides.length)}
+                className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-gray-900 shadow-lg flex items-center justify-center transition-all hover:scale-105"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
 
-          <div className="mt-8 text-center">
-            <Link
-              href="/Upcoming-Programs"
-              className="inline-block bg-red-600 text-white px-6 py-3 rounded-lg shadow hover:bg-red-700 transition"
-            >
-              View All Programs
-            </Link>
-          </div>
+              <div className="flex justify-center gap-2 mt-5">
+                {slides.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setIndex(i)}
+                    className={`h-2.5 rounded-full transition-all duration-300 ${
+                      i === index
+                        ? "w-8 bg-[#9f0712]"
+                        : "w-2.5 bg-gray-300 hover:bg-gray-400"
+                    }`}
+                    aria-label={`Go to slide ${i + 1}`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </div>
     </section>

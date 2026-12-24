@@ -12,6 +12,7 @@ export interface Hymn {
   tune?: string;
   author?: string;
   bibleVerse?: string;
+  chorus?: string;
   tags?: string[];
   verses?: Verse[];
 }

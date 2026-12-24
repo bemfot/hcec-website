@@ -30,12 +30,16 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ onSelectDate }) => {
     setCurrentDate(new Date(year, month + 1, 1));
   };
 
+  const isDev = process.env.NODE_ENV === "development";
+
   const isClickable = (day: number) => {
     const dateToCheck = new Date(year, month, day);
     const dayOfWeek = dateToCheck.getDay();
     
     // Only Sundays are clickable
     if (dayOfWeek !== 0) return false; 
+
+    if (isDev) return true;
 
     // Future Sunday should be clickable from the Saturday preceding the Sunday
     const today = new Date();

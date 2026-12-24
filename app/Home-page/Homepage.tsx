@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import PrayerRequest from "../Contact-Us/Prayer-RequestForm/page";
 
 import HomeEvents from "@/app/components/HomeEvents";
+import HomeResources from "@/app/components/HomeResources";
 import YoutubeLinkPage from "@/app/youtube/page";
 import WelcomePage from "@/app/welcome/page";
 import api from "@/utils/api";
@@ -46,6 +47,7 @@ export default function Homepage() {
     <div className="flex flex-col">
       <Heropage />
       <Focus />
+      <HomeResources />
       <WelcomePage />
       <HomeEvents />
       <YoutubeLinkPage />

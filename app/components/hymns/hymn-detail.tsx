@@ -1,12 +1,37 @@
+import React from "react";
 import { Hymn } from "./types";
 
 export const HymnDetail: React.FC<{ hymn: Hymn; onClose: () => void }> = ({
   hymn,
   onClose,
 }) => {
+  const chorus = hymn.chorus?.trim();
+
+  const chorusBlock = chorus ? (
+    <div
+      className="leading-relaxed bg-red-50/70 border-l-4 rounded-r-xl p-4"
+      style={{ borderLeftColor: "#9f0712" }}
+    >
+      <p
+        className="font-bold text-xs uppercase tracking-wider mb-2"
+        style={{ color: "#9f0712" }}
+      >
+        Chorus
+      </p>
+      <p className="text-gray-900 italic font-medium whitespace-pre-line">
+        {chorus}
+      </p>
+    </div>
+  ) : null;
+
   return (
     <>
-      <div className="fixed inset-0 bg-[#263b51]/40 backdrop-blur-md flex items-center justify-center p-4 z-50">
+      <div
+        className="fixed inset-0 bg-[#263b51]/40 backdrop-blur-md flex items-center justify-center p-4 z-50"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
         <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
           <div className="sticky top-0 bg-white border-b border-gray-200 p-6 flex justify-between items-start">
             <div className="flex-1">
@@ -36,22 +61,24 @@ export const HymnDetail: React.FC<{ hymn: Hymn; onClose: () => void }> = ({
           <div className="p-6">
             {hymn.verses && hymn.verses.length > 0 ? (
               <div className="space-y-6">
-                {hymn.verses.map((verse) => (
-                  <div
-                    key={verse.number}
-                    className="leading-relaxed"
-                  >
-                    <p className="font-semibold text-gray-700 mb-2">
-                      {verse.stanza
-                        ? `Stanza ${verse.stanza}`
-                        : `Verse ${verse.number}`}
-                    </p>
-                    <p className="text-gray-900 whitespace-pre-line">
-                      {verse.text}
-                    </p>
-                  </div>
+                {hymn.verses.map((verse, index) => (
+                  <React.Fragment key={verse.number}>
+                    <div className="leading-relaxed">
+                      <p className="font-semibold text-gray-700 mb-2">
+                        {verse.stanza
+                          ? `Stanza ${verse.stanza}`
+                          : `Verse ${verse.number}`}
+                      </p>
+                      <p className="text-gray-900 whitespace-pre-line">
+                        {verse.text}
+                      </p>
+                    </div>
+                    {index === 0 && chorusBlock}
+                  </React.Fragment>
                 ))}
               </div>
+            ) : chorusBlock ? (
+              chorusBlock
             ) : (
               <p className="text-gray-500 italic">No verses available</p>
             )}

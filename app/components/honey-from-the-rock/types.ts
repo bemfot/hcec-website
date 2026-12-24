@@ -2,6 +2,7 @@ export interface HFTR {
   _id: string;
   topic: string;
   lessonNumber: number;
+  lessonLabel?: string;
   date: Date;
   objective?: string;
   memoryVerse?: string;
